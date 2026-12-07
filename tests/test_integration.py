@@ -14,7 +14,8 @@ class TestSpigotIntegration(unittest.TestCase):
     def setUpClass(cls):
         # Locate project root directory
         cls.repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-        cls.sq_executable = "sq"
+        # Same interpreter the Makefile uses (make test-python SQ=squirrel3, or SQ=... in the env).
+        cls.sq_executable = os.environ.get("SQ", "sq")
         cls.native_executable = os.path.join(cls.repo_root, "bin", "spigot_native")
 
     def test_squirrel_suite_execution(self):
