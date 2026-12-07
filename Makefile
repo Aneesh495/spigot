@@ -1,10 +1,23 @@
 .PHONY: all test test-squirrel test-python test-native clean lint help
 
-SQ ?= sq
+# Debian/Ubuntu ship the interpreter as squirrel3; Homebrew ships it as sq.
+SQ ?= $(shell command -v sq 2>/dev/null || command -v squirrel3 2>/dev/null || echo sq)
 PYTHON ?= python3
 CXX ?= clang++
-CXXFLAGS ?= -std=c++20 -O3 -Wall -Wextra -Inative/include -I/opt/homebrew/include
-LDFLAGS ?= -L/opt/homebrew/lib -lsquirrel -lsqstdlib
+
+# Prefer pkg-config (Debian/Ubuntu libsquirrel-dev provides squirrel3.pc);
+# otherwise fall back to a Homebrew-style prefix.
+ifneq ($(shell pkg-config --exists squirrel3 2>/dev/null && echo yes),)
+SQUIRREL_CFLAGS ?= $(shell pkg-config --cflags squirrel3)
+SQUIRREL_LIBS ?= $(shell pkg-config --libs squirrel3)
+else
+SQUIRREL_PREFIX ?= /opt/homebrew
+SQUIRREL_CFLAGS ?= -I$(SQUIRREL_PREFIX)/include
+SQUIRREL_LIBS ?= -L$(SQUIRREL_PREFIX)/lib -lsquirrel -lsqstdlib
+endif
+
+CXXFLAGS ?= -std=c++20 -O3 -Wall -Wextra
+LDFLAGS ?=
 
 all: test
 
@@ -27,7 +40,7 @@ bin:
 native: bin
 	@if [ -f native/src/main.cpp ]; then \
 		echo "=== Compiling Spigot Native Runner ==="; \
-		$(CXX) $(CXXFLAGS) native/src/*.cpp $(LDFLAGS) -o bin/spigot_native; \
+		$(CXX) $(CXXFLAGS) -Inative/include $(SQUIRREL_CFLAGS) native/src/*.cpp $(LDFLAGS) $(SQUIRREL_LIBS) -o bin/spigot_native; \
 	fi
 
 clean:
