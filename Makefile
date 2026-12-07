@@ -19,7 +19,7 @@ test-squirrel:
 
 test-python:
 	@echo "=== Running Python Integration Suite ==="
-	$(PYTHON) -m unittest discover -s tests -p "test_*.py"
+	SQ="$(SQ)" $(PYTHON) -m unittest discover -s tests -p "test_*.py"
 
 bin:
 	mkdir -p bin
