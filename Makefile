@@ -22,6 +22,7 @@ LDFLAGS ?=
 all: test
 
 lint:
+	$(PYTHON) scripts/test_lint_no_em_dashes.py
 	$(PYTHON) scripts/lint_no_em_dashes.py
 
 test: test-squirrel test-python
